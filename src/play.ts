@@ -35,7 +35,9 @@ export function mountPlay(root: HTMLElement, info: GameInfo, variant: GameMode, 
   let lastSeen = 0;
   // A fine partita si può scegliere anche col dito, senza tornare al computer.
   const dwell = new Dwell('.mc-actions .btn');
-  const lost = variant.face
+  const lost = (variant.faces ?? 1) > 1
+    ? 'Non vedo le vostre facce. Mettetevi davanti alla webcam.'
+    : variant.face
     ? 'Non vedo la tua faccia. Mettiti davanti alla webcam.'
     : variant.palm ? 'Non vedo le mani. Alzale aperte davanti alla webcam.'
     : 'Non vedo la mano. Alza l’indice davanti alla webcam.';
@@ -76,13 +78,14 @@ export function mountPlay(root: HTMLElement, info: GameInfo, variant: GameMode, 
         else showCover(`Preparo il riconoscimento ${variant.face ? 'del volto' : variant.palm ? 'delle mani' : 'della mano'}`, 'La prima volta può volerci qualche secondo.');
       };
       const source = mode === 'mouse' ? new PointerSource(play)
-        : variant.face ? await FaceSource.start(video, signal, onStep)
+        : variant.face ? await FaceSource.start(video, variant.faces ?? 1, signal, onStep)
         : await HandSource.start(video, variant.hands, signal, onStep, variant.palm);
       await document.fonts.load('40px Shrikhand');
       if (signal.aborted) return source.destroy();
       const game = variant.create({
         hud: $('.hud'),
         effect: (name, active) => play.classList.toggle(`fx-${name}`, active),
+        mouse: mode === 'mouse',
         exit,
       });
       lastSeen = performance.now();

@@ -58,8 +58,8 @@ export function drawPlasters(c: Ctx, count: number): void {
 export type Mood = 'calm' | 'scared' | 'hurt';
 
 /** Col mouse non c'è una faccia vera: eccone una di raggio 1. Gli occhi seguono (lookX, lookY). */
-export function drawFace(c: Ctx, mood: Mood, lookX: number, lookY: number): void {
-  c.fillStyle = INK;
+export function drawFace(c: Ctx, mood: Mood, lookX: number, lookY: number, band = '#ff8a1f', ink = INK): void {
+  c.fillStyle = ink;
   dot(c, 0, 0, 1.06);
   c.fillStyle = '#fff4e0';
   dot(c, 0, 0, 1);
@@ -67,10 +67,10 @@ export function drawFace(c: Ctx, mood: Mood, lookX: number, lookY: number): void
   c.beginPath();
   c.arc(0, 0, 1, 0, TAU);
   c.clip();
-  c.fillStyle = '#ff8a1f';
+  c.fillStyle = band;
   c.fillRect(-1, -0.68, 2, 0.34);
   c.restore();
-  c.strokeStyle = c.fillStyle = INK;
+  c.strokeStyle = c.fillStyle = ink;
   c.lineWidth = 0.1;
   c.lineCap = 'round';
   if (mood === 'hurt') {

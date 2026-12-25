@@ -6,6 +6,8 @@ export interface GameHost {
   hud: HTMLElement;
   /** Applica o toglie una classe al palco (es. per sfocare la scena). */
   effect(name: string, on: boolean): void;
+  /** Si gioca col cursore: c'è un solo punto e nessuna webcam */
+  mouse: boolean;
   exit(): void;
 }
 
@@ -26,6 +28,8 @@ export interface GameMode {
   hands: number;
   /** Si gioca col volto: le mani vengono ignorate */
   face?: boolean;
+  /** Quanti volti seguire; se manca, solo il più vicino */
+  faces?: number;
   /** Si gioca con la mano aperta: il "dito" è il centro della mano e ha un raggio */
   palm?: boolean;
   create(host: GameHost): Game;

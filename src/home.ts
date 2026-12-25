@@ -17,9 +17,11 @@ const CONTROLS = {
   finger: ['Con un dito', '<path d="M9 21v-9.5V4a2 2 0 0 1 4 0v7l5 1.2a2.5 2.5 0 0 1 1.9 2.8L19 21z"/>'],
   palm: ['Con le mani', '<path d="M7 21 3.5 14a1.6 1.6 0 0 1 2.7-1.6L7.5 14V5.5a1.4 1.4 0 0 1 2.8 0V11h.6V3.7a1.4 1.4 0 0 1 2.8 0V11h.6V4.8a1.4 1.4 0 0 1 2.8 0V11.5h.6V7.5a1.4 1.4 0 0 1 2.8 0V15c0 3-1 4.5-2.2 6z"/>'],
   face: ['Con la faccia', '<path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM8.6 8a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zm6.8 0a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zM7 13.5h10a5 5 0 0 1-10 0z"/>'],
+  faces: ['In due, con la faccia', '<path fill-rule="evenodd" d="M6.2 6a5.7 5.7 0 1 0 0 11.4 5.7 5.7 0 0 0 0-11.4zM4.3 9.4a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm3.8 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM3.4 12.8h5.6a2.8 2.8 0 0 1-5.6 0zM17.8 6a5.7 5.7 0 1 0 0 11.4 5.7 5.7 0 0 0 0-11.4zM15.9 9.4a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm3.8 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM15 12.8h5.6a2.8 2.8 0 0 1-5.6 0z"/>'],
 } as const;
 
 function controlOf(mode: GameMode): readonly [string, string] {
+  if ((mode.faces ?? 1) > 1) return CONTROLS.faces;
   return CONTROLS[mode.face ? 'face' : mode.palm ? 'palm' : 'finger'];
 }
 
@@ -107,7 +109,7 @@ export function mountHome(root: HTMLElement): () => void {
     const info = games[i]!;
     applyInks(tile, info.inks);
     const canvas = tile.querySelector('canvas')!;
-    const demo = info.createDemo({ hud: tile, effect() {}, exit() {} });
+    const demo = info.createDemo({ hud: tile, effect() {}, mouse: true, exit() {} });
     const loop = new Loop(canvas, demo);
     warmUp(demo);
     loop.source = new PointerSource(canvas);

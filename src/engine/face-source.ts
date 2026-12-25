@@ -34,45 +34,81 @@ async function createModel(): Promise<FaceDetector> {
   }
 }
 
-/** Il volto di chi gioca, dato ai giochi come un "dito" con un raggio. */
+/** Un volto molto più piccolo del più vicino è di chi passa dietro, non di chi gioca. */
+const PASSERBY = 0.45;
+
+interface Track {
+  finger: Finger;
+  filters: [OneEuro, OneEuro, OneEuro];
+}
+
+interface Face {
+  x: number;
+  y: number;
+  r: number;
+}
+
+/** I volti di chi gioca, dati ai giochi come "dita" con un raggio. */
 export class FaceSource implements FingerSource {
   fingers: Finger[] = [];
+  private tracks: Track[] = [];
   private nextId = 1;
-  private filters = [new OneEuro(), new OneEuro(), new OneEuro(1, 4)] as const;
 
-  private constructor(private camera: Camera, private model: FaceDetector) {}
+  private constructor(private camera: Camera, private model: FaceDetector, private count: number) {}
 
-  static async start(video: HTMLVideoElement, signal: AbortSignal, onStep: OnStep): Promise<FaceSource> {
+  static async start(video: HTMLVideoElement, count: number, signal: AbortSignal, onStep: OnStep): Promise<FaceSource> {
     const { camera, model } = await Camera.start(video, loadModel(), signal, onStep);
-    return new FaceSource(camera, model);
+    return new FaceSource(camera, model, count);
   }
 
   poll(now: number): void {
     this.camera.onFrame(now, (video, stamp) => {
       const boxes = this.model.detectForVideo(video, stamp).detections.flatMap((d) => d.boundingBox ?? []);
       // Se c'è più gente gioca chi è più vicino alla webcam.
-      const nearest = boxes.sort((a, b) => b.width - a.width)[0];
-      if (nearest) this.feed(nearest, video, now);
+      const nearest = boxes.sort((a, b) => b.width - a.width).slice(0, this.count);
+      this.assign(nearest.filter((b) => b.width > nearest[0]!.width * PASSERBY).map((b) => this.locate(b, video)), now);
     });
-    for (const face of this.fingers) face.prune(now);
-    this.fingers = this.fingers.filter((face) => now - face.lastSeen < LOST_MS);
+    for (const { finger } of this.tracks) finger.prune(now);
+    this.tracks = this.tracks.filter(({ finger }) => now - finger.lastSeen < LOST_MS);
+    this.fingers = this.tracks.map((t) => t.finger);
   }
 
-  private feed(box: BoundingBox, video: HTMLVideoElement, now: number): void {
-    const { height, scale } = this.camera;
-    const { x, y } = this.camera.toStage({
+  private locate(box: BoundingBox, video: HTMLVideoElement): Face {
+    const center = this.camera.toStage({
       x: (box.originX + box.width / 2) / video.videoWidth,
       y: (box.originY + box.height / 2) / video.videoHeight,
     });
-    let face = this.fingers[0];
-    if (!face) {
-      this.fingers = [(face = new Finger(this.nextId++))];
-      this.filters = [new OneEuro(), new OneEuro(), new OneEuro(1, 4)];
+    return { ...center, r: (Math.max(box.width, box.height) / 2) * this.camera.scale };
+  }
+
+  /** Ogni volto va alla scia più vicina, così due persone non si scambiano. */
+  private assign(faces: Face[], now: number): void {
+    const pairs = faces
+      .flatMap((face) => this.tracks.map((track) => ({
+        face,
+        track,
+        d: Math.hypot(face.x - track.finger.tip.x, face.y - track.finger.tip.y),
+      })))
+      .sort((a, b) => a.d - b.d);
+    const used = new Set<Face | Track>();
+    for (const { face, track } of pairs) {
+      if (used.has(face) || used.has(track)) continue;
+      used.add(face).add(track);
+      this.feed(track, face, now);
     }
-    const dt = (now - face.lastSeen) / 1000;
-    const [fx, fy, fr] = this.filters;
-    face.push(fx.next(x / height, dt) * height, fy.next(y / height, dt) * height, now);
-    face.radius = fr.next((Math.max(box.width, box.height) / 2) * (scale / height), dt) * height;
+    for (const face of faces) {
+      if (used.has(face)) continue;
+      const track: Track = { finger: new Finger(this.nextId++), filters: [new OneEuro(), new OneEuro(), new OneEuro(1, 4)] };
+      this.tracks.push(track);
+      this.feed(track, face, now);
+    }
+  }
+
+  private feed({ finger, filters: [fx, fy, fr] }: Track, face: Face, now: number): void {
+    const { height } = this.camera;
+    const dt = (now - finger.lastSeen) / 1000;
+    finger.push(fx.next(face.x / height, dt) * height, fy.next(face.y / height, dt) * height, now);
+    finger.radius = fr.next(face.r / height, dt) * height;
   }
 
   destroy(): void {

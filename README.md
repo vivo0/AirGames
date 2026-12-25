@@ -1,7 +1,8 @@
 # Zwip
 
-Giochi da browser che si comandano davanti alla webcam. Per ora sono tre: **Macedonia** (si taglia la frutta
-con un dito), **Dodgeball** (si schivano le palle con la faccia) e **Portiere** (si parano i tiri con le mani).
+Giochi da browser che si comandano davanti alla webcam. Per ora sono quattro: **Macedonia** (si taglia la frutta
+con un dito), **Dodgeball** (si schivano le palle con la faccia), **Portiere** (si parano i tiri con le mani)
+e **Testate** (pallavolo di testa per due).
 
     npm install
     npm run dev
@@ -18,6 +19,7 @@ Fuori da `localhost` la webcam funziona solo in https.
 A ogni fotogramma il gioco riceve le dita in `update(dt, fingers)`: `finger.tip` è la posizione
 (per schivare o puntare), `finger.fresh` i tratti appena percorsi (per tagliare o colpire).
 Con `face: true` nella modalità arriva invece il volto: `finger.tip` è il centro e `finger.radius` il raggio.
+Per giocare in due con la faccia si aggiunge `faces: 2`.
 Con `palm: true` arriva la mano aperta: `finger.tip` è il centro della mano, `finger.radius` la sua grandezza.
 
 Per quello che vola verso chi gioca c'è `src/games/flight.ts`, che calcola la prospettiva.
