@@ -79,7 +79,7 @@ export function mountHome(root: HTMLElement): () => void {
     <main class="home${introDone ? '' : ' intro'}" style="--rows:${rows.length}">
       <video class="home-eye" playsinline muted aria-hidden="true"></video>
       <header class="home-top">
-        <div><p class="brand">AirGames</p><h1>Scegli un gioco</h1></div>
+        <div><img class="brand" src="${import.meta.env.BASE_URL}logo.svg" width="279" height="98" alt="Zwip" /><h1>Scegli un gioco</h1></div>
         <div class="home-side">
           <button class="btn home-finger" data-dwell="1.4"></button>
           <p>Serve la webcam. Il video resta sul tuo computer.</p>

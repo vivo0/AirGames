@@ -15,7 +15,7 @@ function route(): void {
   const [, section, id, modeId, input] = location.hash.split('/');
   const game = section === 'gioca' ? games.find((g) => g.id === id) : undefined;
   const mode = game?.modes.find((m) => m.id === modeId) ?? game?.modes[0];
-  document.title = game ? `${game.title}, AirGames` : 'AirGames';
+  document.title = game ? `${game.title}, Zwip` : 'Zwip';
   unmount = game && mode ? mountPlay(app, game, mode, input === 'mouse' ? 'mouse' : 'camera') : mountHome(app);
 }
 

@@ -1,4 +1,4 @@
-# AirGames
+# Zwip
 
 Giochi da browser che si comandano davanti alla webcam. Per ora sono tre: **Macedonia** (si taglia la frutta
 con un dito), **Dodgeball** (si schivano le palle con la faccia) e **Portiere** (si parano i tiri con le mani).

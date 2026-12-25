@@ -66,8 +66,8 @@ h1, h2 { font-family: var(--display); font-weight: 400; color: var(--title); tex
   height: var(--head);
   padding: 0 var(--gutter);
 }
-.brand { font-weight: 700; font-size: 1.375rem; line-height: 1; letter-spacing: -0.03em; }
-.home-top h1 { font-size: clamp(2.3rem, 5.4vw, 5rem); line-height: 1.1; color: #1c3fd1; }
+.brand { display: block; width: auto; height: clamp(4rem, 7vw, 6rem); }
+.home-top h1 { font: 700 1.375rem/1.2 var(--text); letter-spacing: -0.02em; color: #1c3fd1; }
 .home-side { display: grid; justify-items: end; gap: 0.7rem; text-align: right; }
 .home-finger { background-color: #141c5c; color: #fff; }
 
