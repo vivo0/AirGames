@@ -22,6 +22,7 @@ const CONTROLS = {
 
 function controlOf(mode: GameMode): readonly [string, string] {
   if ((mode.faces ?? 1) > 1) return CONTROLS.faces;
+  if (mode.palm && mode.hands > 2) return ['In due, con le mani', CONTROLS.palm[1]];
   return CONTROLS[mode.face ? 'face' : mode.palm ? 'palm' : 'finger'];
 }
 

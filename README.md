@@ -1,8 +1,8 @@
 # Zwip
 
-Giochi da browser che si comandano davanti alla webcam. Per ora sono quattro: **Macedonia** (si taglia la frutta
-con un dito), **Dodgeball** (si schivano le palle con la faccia), **Portiere** (si parano i tiri con le mani)
-e **Testate** (pallavolo di testa per due).
+Giochi da browser che si comandano davanti alla webcam. Per ora sono cinque: **Macedonia** (si taglia la frutta
+con un dito), **Dodgeball** (si schivano le palle con la faccia), **Portiere** (si parano i tiri con le mani),
+**Testate** (pallavolo di testa per due) e **Pompieri** (in due, una mano a testa, si regge il telo per chi salta).
 
     npm install
     npm run dev

@@ -1,0 +1,26 @@
+/* Barra, pannello e pulsanti sono quelli comuni (mc-*): qui solo le differenze. */
+.pm-stat { color: #ffd9c9; }
+.pm-lives { display: block; white-space: nowrap; }
+.pm-lives svg { width: 0.75em; height: 0.75em; margin-right: 0.08em; fill: color-mix(in srgb, var(--mid) 60%, var(--dark)); }
+.pm-lives .on { fill: #ff4632; }
+[data-phase='ready'] .mc-bar:has(.pm-stat) { visibility: hidden; }
+
+.pm-state {
+  position: absolute;
+  inset: auto auto 5.25rem 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.6em 1.1em;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--dark);
+  font-weight: 650;
+  text-align: center;
+}
+.pm-state:empty { display: none; }
+
+/* Tra il palazzo e il bordo, sopra ai cerchi */
+.mc-panel.pm-panel { inset-block-start: 9%; }
+.pm-panel p { margin-top: 0.6rem; }
+[data-phase='over'] .mc-panel.pm-panel { inset-block-start: 20%; }
